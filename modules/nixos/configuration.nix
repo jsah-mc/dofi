@@ -19,6 +19,10 @@
   # Enable networking
   networking.networkmanager.enable = true;
 
+  hardware.bluetooth.enable = true;
+  hardware.bluetooth.powerOnBoot = true;
+  services.blueman.enable = true;
+
   # Set your time zone.
   time.timeZone = "America/New_York";
 
@@ -82,9 +86,25 @@
 
   # Install firefox.
   programs.firefox.enable = true;
+  programs._1password-gui = {
+    enable = true;
+    polkitPolicyOwners = [ "joseph" ];
+    customAllowedBrowsers = [ "chromium" ];
+  };
+  xdg.mime.defaultApplications = {
+    "text/html" = "chromium-browser.desktop";
+    "application/xhtml+xml" = "chromium-browser.desktop";
+    "x-scheme-handler/http" = "chromium-browser.desktop";
+    "x-scheme-handler/https" = "chromium-browser.desktop";
+  };
+  programs.zsh.enable = true;
+  users.users.joseph.shell = pkgs.zsh;
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
+  programs.nix-ld.enable = true;
+  security.polkit.enable = true;
+  services.gnome.gnome-keyring.enable = true;
 
   # List packages installed in system profile.
   # You can use https://search.nixos.org/ to find more packages (and options).

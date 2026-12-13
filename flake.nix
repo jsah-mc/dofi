@@ -14,9 +14,13 @@
     };
     catppuccin.url = "github:catppuccin/nix";
     lazyvim.url = "github:pfassina/lazyvim-nix";
+    hermes-agent = {
+      url = "github:NousResearch/hermes-agent";
+      inputs.nixpkgs.url = "github:NixOS/nixpkgs/02c087f3fe673c9e317f206a627cb6b910336dbe";
+    };
   };
 
-  outputs = { self, nixpkgs, home-manager, hyprland, noctalia, catppuccin, lazyvim, ... }: 
+  outputs = { self, nixpkgs, home-manager, hyprland, noctalia, catppuccin, lazyvim, hermes-agent, ... }:
     let
       system = "x86_64-linux";
       user = "joseph";
@@ -32,6 +36,7 @@
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.backupFileExtension = "dofi_bak";
+            home-manager.extraSpecialArgs = { inputs = { inherit hermes-agent; }; };
             home-manager.users.${user} = {
               imports =[
                 catppuccin.homeModules.catppuccin

@@ -14,19 +14,15 @@
       python
     ];
 
-    plugins = {
-      colorscheme = ''
-        return {
-          "keremimo/noctalia.nvim",
-          main = "noctalia",
-          lazy = false,
-          priority = 1000,
+    plugins.colorscheme = ''
+      return {
+        {
+          "LazyVim/LazyVim",
           opts = {
-            palette_path = vim.fn.expand("~/.config/noctalia/colors.json"),
-            transparent = false,
+            colorscheme = "noctalia",
           },
-        }
-      '';
-    };
+        },
+      }
+    '';
   };
 }
