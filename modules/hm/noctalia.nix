@@ -51,9 +51,18 @@
     enable = true;
     settings = {
       wallpaper.directory = "/home/joseph/Pictures/Wallpapers";
-      theme.templates.user.nvim = {
-        input_path = "$XDG_CONFIG_HOME/noctalia/templates/nvim.lua";
-        output_path = "$XDG_CONFIG_HOME/nvim/colors/noctalia.lua";
+      theme.templates = {
+        enable_builtin_templates = true;
+        builtin_ids = [
+          "gtk3"
+          "gtk4"
+          "kcolorscheme"
+          "qt"
+        ];
+        user.nvim = {
+          input_path = "$XDG_CONFIG_HOME/noctalia/templates/nvim.lua";
+          output_path = "$XDG_CONFIG_HOME/nvim/colors/noctalia.lua";
+        };
       };
     };
   };

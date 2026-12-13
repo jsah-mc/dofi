@@ -96,6 +96,7 @@
     ./lazyvim.nix
     ./ai.nix
     ./productivity.nix
+    ./theming.nix
   ];
 }
 
