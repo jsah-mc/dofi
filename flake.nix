@@ -15,6 +15,7 @@
     catppuccin.url = "github:catppuccin/nix";
     lazyvim.url = "github:pfassina/lazyvim-nix";
     hermes-agent.url = "github:NousResearch/hermes-agent";
+    chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
   };
 
   outputs = { self, nixpkgs, home-manager, hyprland, noctalia, catppuccin, lazyvim, hermes-agent, ... }:
@@ -29,6 +30,7 @@
           ./hosts/nixos/hardware-configuration.nix
           ./modules/nixos/default.nix
           home-manager.nixosModules.home-manager
+          chaotic.nixosModules.default
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;

@@ -14,6 +14,7 @@
     grim
     satty
     slurp
+    wl-clipboard
   ];
 
   programs.zsh = {
