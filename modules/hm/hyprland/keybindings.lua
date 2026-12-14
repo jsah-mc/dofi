@@ -14,14 +14,30 @@ hl.bind("ALT + Tab", hl.dsp.exec_cmd(noctaliaIpc .. "window-switcher hold"))
 hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd(noctaliaIpc .. "window-switcher hold reverse"))
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(programs.terminal))
 local closeWindowBind = hl.bind(mainMod .. " + W", hl.dsp.window.close())
-hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("chromium"))
+hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("google-chrome-stable"))
+hl.bind(mainMod .. " + SHIFT + RETURN", hl.dsp.exec_cmd("google-chrome-stable"))
 -- closeWindowBind:set_enabled(false)
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(programs.fileManager))
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd(noctaliaIpc .. "panel-toggle session"))
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.exec_cmd(programs.fileManager))
+hl.bind(mainMod .. " + T", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(programs.menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
+
+-- Screenshots
+hl.bind("Print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | satty -f - --copy-command wl-copy -o ~/Pictures/%Y%m%d_%H%M%S.png'))
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd("grim - | satty -f - --copy-command wl-copy -o ~/Pictures/%Y%m%d_%H%M%S.png"))
+hl.bind("CTRL + Print", hl.dsp.exec_cmd([[grim -g "$(hyprctl activewindow -j | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')" - | satty -f - --copy-command wl-copy -o ~/Pictures/%Y%m%d_%H%M%S.png && notify-send "Screenshot taken"]]))
+-- Network and Bluetooth controls
+hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd(
+    noctaliaIpc .. "panel-toggle control-center network"
+))
+hl.bind(mainMod .. " + CTRL + B", hl.dsp.exec_cmd(
+    noctaliaIpc .. "panel-toggle control-center bluetooth"
+))
+hl.bind(mainMod .. " + CTRL + A", hl.dsp.exec_cmd(
+    noctaliaIpc .. "panel-toggle control-center audio"
+))
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
@@ -38,8 +54,8 @@ for i = 1, 10 do
 end
 
 -- Example special workspace (scratchpad)
-hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+hl.bind(mainMod .. " + ALT + S",         hl.dsp.workspace.toggle_special("magic"))
+hl.bind(mainMod .. " + ALT + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))

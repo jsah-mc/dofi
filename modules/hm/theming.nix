@@ -13,15 +13,18 @@
     enable = true;
     qt5ctSettings.Appearance = {
       color_scheme_path = "${config.xdg.configHome}/qt5ct/colors/noctalia.conf";
+      custom_palette = true;
       style = "Fusion";
     };
     qt6ctSettings.Appearance = {
       color_scheme_path = "${config.xdg.configHome}/qt6ct/colors/noctalia.conf";
-      style = "Fusion";
+      custom_palette = true;
+      style = "Darkly";
     };
   };
 
   home.packages = with pkgs; [
+    darkly
     libsForQt5.qt5ct
     qt6Packages.qt6ct
   ];

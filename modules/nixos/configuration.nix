@@ -77,6 +77,7 @@
   users.users."joseph" = {
     isNormalUser = true;
     description = "Joseph";
+    linger = true;
     extraGroups = [ "networkmanager" "wheel" ];
     packages = with pkgs; [
       kdePackages.kate
@@ -89,13 +90,12 @@
   programs._1password-gui = {
     enable = true;
     polkitPolicyOwners = [ "joseph" ];
-    customAllowedBrowsers = [ "chromium" ];
   };
   xdg.mime.defaultApplications = {
-    "text/html" = "chromium-browser.desktop";
-    "application/xhtml+xml" = "chromium-browser.desktop";
-    "x-scheme-handler/http" = "chromium-browser.desktop";
-    "x-scheme-handler/https" = "chromium-browser.desktop";
+    "text/html" = "com.google.Chrome.desktop";
+    "application/xhtml+xml" = "com.google.Chrome.desktop";
+    "x-scheme-handler/http" = "com.google.Chrome.desktop";
+    "x-scheme-handler/https" = "com.google.Chrome.desktop";
   };
   programs.zsh.enable = true;
   users.users.joseph.shell = pkgs.zsh;

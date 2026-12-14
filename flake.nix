@@ -14,10 +14,7 @@
     };
     catppuccin.url = "github:catppuccin/nix";
     lazyvim.url = "github:pfassina/lazyvim-nix";
-    hermes-agent = {
-      url = "github:NousResearch/hermes-agent";
-      inputs.nixpkgs.url = "github:NixOS/nixpkgs/02c087f3fe673c9e317f206a627cb6b910336dbe";
-    };
+    hermes-agent.url = "github:NousResearch/hermes-agent";
   };
 
   outputs = { self, nixpkgs, home-manager, hyprland, noctalia, catppuccin, lazyvim, hermes-agent, ... }:
@@ -42,6 +39,7 @@
                 catppuccin.homeModules.catppuccin
                 noctalia.homeModules.default
                 lazyvim.homeManagerModules.default
+                hermes-agent.homeManagerModules.default
                ./modules/hm/default.nix
               ];
             };

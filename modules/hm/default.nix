@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   home.username = "joseph";
@@ -10,14 +10,19 @@
   home.packages = with pkgs; [
     ripgrep
     fd
+    zsh-completions
+    grim
+    satty
+    slurp
   ];
 
   programs.zsh = {
     enable = true;
     enableCompletion = true;
+    completionInit = "autoload -U compinit && compinit -C";
     autocd = true;
-    autosuggestion.enable = false;
-    syntaxHighlighting.enable = false;
+    autosuggestion.enable = true;
+    syntaxHighlighting.enable = true;
 
     history = {
       size = 10000;
@@ -28,30 +33,19 @@
     };
 
     shellAliases = {
-      ls = "eza --icons";
-      ll = "eza -lh --icons";
-      la = "eza -lah --icons";
-      lt = "eza --tree --icons";
+      ls = "eza --icons auto";
+      ll = "eza -lh --icons auto";
+      la = "eza -lah --icons auto";
+      lt = "eza --tree --icons auto";
       cat = "bat --paging=never";
       g = "git";
       lg = "lazygit";
     };
 
-    initContent = lib.mkMerge [
-      (lib.mkOrder 500 ''
-        source ${pkgs.zinit}/share/zinit/zinit.zsh
-        zinit light zsh-users/zsh-completions
-      '')
-      (lib.mkOrder 1100 ''
-        zinit light Aloxaf/fzf-tab
-        zinit light zsh-users/zsh-autosuggestions
-        zinit light zsh-users/zsh-history-substring-search
-        zinit light zdharma-continuum/fast-syntax-highlighting
-
-        bindkey '^[[A' history-substring-search-up
-        bindkey '^[[B' history-substring-search-down
-      '')
-    ];
+    initContent = ''
+      bindkey '^[[A' history-beginning-search-backward
+      bindkey '^[[B' history-beginning-search-forward
+    '';
   };
 
   programs.starship = {
@@ -92,10 +86,11 @@
     ./development.nix
     ./hyprland
     ./kitty.nix
-    ./noctalia.nix
+    ./noctalia
     ./lazyvim.nix
     ./ai.nix
     ./productivity.nix
+    ./zed.nix
     ./theming.nix
   ];
 }

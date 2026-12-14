@@ -1,10 +1,6 @@
-{ inputs, pkgs, ... }:
+{ pkgs, ... }:
 
 {
-  imports = [
-    inputs.hermes-agent.homeManagerModules.default
-  ];
-
   home.packages = with pkgs; [
     codex
     github-copilot-cli
@@ -14,7 +10,12 @@
     aider-chat
     goose-cli
     qwen-code
+    devin-cli
   ];
 
   programs.hermes-agent.enable = true;
+  services.hermes-agent = {
+    enable = true;
+    gateway.enable = true;
+  };
 }

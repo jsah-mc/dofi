@@ -46,7 +46,7 @@
       vim.api.nvim_set_hl(0, group, style)
     end
   '';
-
+  xdg.configFile."noctalia/dofi.toml".source = ./noctalia-config.toml;
   programs.noctalia = {
     enable = true;
     settings = {
