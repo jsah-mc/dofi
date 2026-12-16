@@ -70,9 +70,13 @@ index = 5
 area = "left"
 index = 1
 
-# [templates.example]
-# input = "~/example.txt"
-# output = "~/Example"
+[templates.qt5ct]
+input_path = "~/.config/seam/templates/qtct-colors.conf"
+output_path = "~/.config/qt5ct/colors/seam.conf"
+
+[templates.qt6ct]
+input_path = "~/.config/seam/templates/qtct-colors.conf"
+output_path = "~/.config/qt6ct/colors/seam.conf"
 
 [mcp.browser]
 command = "npx"

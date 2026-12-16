@@ -14,6 +14,7 @@ Singleton {
     property string distroId: "unknown"
     property string distroIcon: "linux-symbolic"
     property string username: "user"
+    property string hostname: Quickshell.env("HOSTNAME") || "localhost"
     property string homeUrl: ""
     property string documentationUrl: ""
     property string supportUrl: ""
@@ -30,6 +31,11 @@ Singleton {
         repeat: false
         onTriggered: {
             getUsername.running = true
+            fileHostname.reload()
+            const textHostname = fileHostname.text().trim()
+            if (textHostname.length > 0) {
+                hostname = textHostname
+            }
             fileOsRelease.reload()
             const textOsRelease = fileOsRelease.text()
 
@@ -114,5 +120,17 @@ Singleton {
     FileView {
         id: fileOsRelease
         path: "/etc/os-release"
+    }
+
+    FileView {
+        id: fileHostname
+        path: "/etc/hostname"
+        printErrors: false
+        onLoaded: {
+            const textHostname = text().trim()
+            if (textHostname.length > 0) {
+                root.hostname = textHostname
+            }
+        }
     }
 }

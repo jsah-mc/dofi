@@ -46,7 +46,9 @@
   services.xserver.enable = true;
 
   # Enable the KDE Plasma Desktop Environment.
-  services.displayManager.sddm.enable = true;
+  # Noctalia Greeter (greetd) replaces SDDM as the display manager.
+  services.displayManager.sddm.enable = false;
+  services.displayManager.noctalia-greeter.enable = true;
   services.desktopManager.plasma6.enable = true;
 
   # Configure keymap in X11
@@ -108,11 +110,27 @@
 
   # List packages installed in system profile.
   # You can use https://search.nixos.org/ to find more packages (and options).
+  nixpkgs.config.allowUnfreePackages = [ "spotify" ];
+
+  # 24 cores with 16G RAM and no swap OOM-froze the machine during a big
+  # parallel build (quickshell). Cap concurrent builders; Qt-heavy jobs
+  # like quickshell can each use several GB.
+  nix.settings = {
+    max-jobs = 8;
+    cores = 8;
+  };
+
+  # Compressed RAM swap as an OOM safety net while nix builds run.
+  zramSwap.enable = true;
+  zramSwap.memoryPercent = 50;
+  zramSwap.algorithm = "zstd";
+
   environment.systemPackages = with pkgs; [
     vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
     wget
     neovim
     kitty
+    spotify
   ];
 
   # Some programs need SUID wrappers, can be configured further or are

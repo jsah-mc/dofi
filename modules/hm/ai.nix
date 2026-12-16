@@ -11,6 +11,8 @@
     goose-cli
     qwen-code
     devin-cli
+    amp-cli
+    chatgpt
   ];
 
   programs.hermes-agent = {

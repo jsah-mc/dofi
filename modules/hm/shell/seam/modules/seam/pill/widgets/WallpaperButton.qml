@@ -1,5 +1,6 @@
 import Quickshell
 import QtQuick
+import qs
 import qs.modules.common
 
 Rectangle {
@@ -24,6 +25,16 @@ Rectangle {
   HoverHandler { id: buttonHover }
 
   TapHandler {
-    onTapped: Quickshell.execDetached(["qs", "ipc", "-c", "seam", "call", "wallpaper", "toggle"])
+    onTapped: {
+      const opening = !GlobalStates.wallpaperSelectorOpen
+      GlobalStates.wallpaperSelectorOpen = opening
+      if (opening) {
+        GlobalStates.sidebarLeftOpen = false
+        GlobalStates.sidebarRightOpen = false
+        GlobalStates.controlCenterOpen = false
+        GlobalStates.searchOpen = false
+        GlobalStates.sessionOpen = false
+      }
+    }
   }
 }

@@ -43,6 +43,7 @@ in
     watchexec
     hyperfine
     yq-go
+    nil
   ];
 
   programs.vscode.enable = true;

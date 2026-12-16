@@ -1,11 +1,23 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.services
 
 BasePill {
   id: root
+
+  HoverHandler {
+    id: controlCenterTrigger
+    onHoveredChanged: {
+      GlobalStates.controlCenterTriggerHovered = hovered
+      if (hovered)
+        GlobalStates.controlCenterOpen = true
+    }
+  }
+
   Repeater {
     model: DockPins.widgetsFor("center")
     delegate: Loader {

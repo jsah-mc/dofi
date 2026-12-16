@@ -13,6 +13,9 @@ Singleton {
     property bool crosshairOpen: false
     property bool sidebarLeftOpen: false
     property bool sidebarRightOpen: false
+    property bool controlCenterOpen: false
+    property int controlCenterTab: 0
+    property bool controlCenterTriggerHovered: false
     property bool mediaControlsOpen: false
     property bool osdBrightnessOpen: false
     property bool osdVolumeOpen: false

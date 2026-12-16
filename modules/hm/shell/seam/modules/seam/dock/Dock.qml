@@ -92,9 +92,16 @@ Scope {
                 }
             }
         }
+        // The dock rebuilds its buttons whenever the window list changes, so a
+        // button can be destroyed mid-hover or with its preview open; release
+        // its holds or the dock stays revealed.
         Component.onDestruction: {
             if (appHover.hovered)
                 dockHost.appHoverCount = Math.max(0, dockHost.appHoverCount - 1)
+            if (previewOpen)
+                dockHost.previewHoldCount = Math.max(0, dockHost.previewHoldCount - 1)
+            if (appHover.hovered || previewOpen)
+                dockHost.releaseLater()
         }
         Timer { id: previewOpenTimer; interval: 220; onTriggered: appButton.previewOpen = true }
         Timer {

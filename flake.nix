@@ -15,10 +15,13 @@
     catppuccin.url = "github:catppuccin/nix";
     lazyvim.url = "github:pfassina/lazyvim-nix";
     hermes-agent.url = "github:NousResearch/hermes-agent";
+    noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter";
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
+    seam-cli.url = "github:jsah-mc/seam-cli";
+    quickshell.url = "git+https://git.outfoxxed.me/outfoxxed/quickshell";
   };
 
-  outputs = { self, nixpkgs, home-manager, hyprland, noctalia, catppuccin, lazyvim, hermes-agent, chaotic, ... }:
+  outputs = { self, nixpkgs, home-manager, hyprland, noctalia, noctalia-greeter, catppuccin, lazyvim, hermes-agent, chaotic, seam-cli, quickshell, ... }:
     let
       system = "x86_64-linux";
       user = "joseph";
@@ -31,11 +34,12 @@
           ./modules/nixos/default.nix
           home-manager.nixosModules.home-manager
           chaotic.nixosModules.default
+          noctalia-greeter.nixosModules.default
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.backupFileExtension = "dofi_bak";
-            home-manager.extraSpecialArgs = { inputs = { inherit hermes-agent; }; };
+            home-manager.extraSpecialArgs = { inputs = { inherit hermes-agent seam-cli quickshell; }; };
             home-manager.users.${user} = {
               imports =[
                 catppuccin.homeModules.catppuccin

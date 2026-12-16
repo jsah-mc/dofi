@@ -158,6 +158,138 @@ in
     (pkgs._1password-gui.override {
       polkitPolicyOwners = [ "joseph" ];
     })
+    (pkgs.writeShellApplication {
+      name = "dofi-launch-webapp";
+      runtimeInputs = [
+        pkgs.xdg-utils
+        pkgs.libnotify
+      ];
+      text = ''
+        set -euo pipefail
+
+        url=''${1:?usage: dofi-launch-webapp <url> [extra browser args]}
+
+        # --app= windows only work in Chromium-based browsers.
+        desktop_id=$(xdg-settings get default-web-browser 2>/dev/null || true)
+        case $desktop_id in
+          *chrom* | *brave* | *edge* | *opera* | *vivaldi* | *helium*) browsers=("$desktop_id") ;;
+          *) browsers=(google-chrome.desktop com.google.Chrome.desktop chromium.desktop) ;;
+        esac
+
+        # Read Exec= from the desktop entry, searching the same data dirs
+        # the desktop environment does, so a browser it resolved is one this
+        # can start.
+        IFS=: read -ra data_dirs <<<"''${XDG_DATA_HOME:-$HOME/.local/share}:''${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+        browser_exec=""
+        for browser in "''${browsers[@]}"; do
+          for data_dir in "''${data_dirs[@]}"; do
+            entry="$data_dir/applications/$browser"
+            [[ -f $entry ]] || continue
+            while IFS= read -r line || [[ -n $line ]]; do
+              line=''${line%$'\r'}
+              if [[ $line == Exec=* ]]; then
+                browser_exec=''${line#Exec=}
+                browser_exec=''${browser_exec%% *}
+                break
+              fi
+            done <"$entry"
+            break 2
+          done
+        done
+
+        if [[ -z $browser_exec ]]; then
+          echo "dofi-launch-webapp: web apps need a Chromium-based browser; install google-chrome or chromium" >&2
+          notify-send -u critical "Web app needs a browser" "Install a Chromium-based browser to launch web apps." || true
+          exit 1
+        fi
+
+        exec "$browser_exec" --app="$url" "''${@:2}"
+      '';
+    })
+    (pkgs.writeShellApplication {
+      name = "dofi-install-webapp";
+      runtimeInputs = [
+        pkgs.gum
+        pkgs.desktop-file-utils
+      ];
+      text = ''
+        set -euo pipefail
+
+        app_name=''${1:-}
+        app_url=''${2:-}
+        icon=''${3:-}
+
+        if [[ -z $app_name ]]; then
+          app_name=$(gum input --prompt "App name: " --placeholder "e.g. Linear")
+        fi
+        if [[ -z $app_url ]]; then
+          app_url=$(gum input --prompt "URL: " --placeholder "https://...")
+        fi
+        if [[ -z $icon ]]; then
+          icon=$(gum input --prompt "Icon (optional): " --placeholder "e.g. linear" || true)
+        fi
+
+        [[ -n $app_name && -n $app_url ]] || {
+          echo "usage: dofi-install-webapp [name] [url] [icon]" >&2
+          exit 1
+        }
+        [[ $app_url == http://* || $app_url == https://* ]] || {
+          echo "dofi-install-webapp: URL must start with http:// or https://" >&2
+          exit 1
+        }
+
+        slug=$(printf '%s' "$app_name" | tr '[:upper:]' '[:lower:]' | tr -cs '[:alnum:]' '-' | sed 's/^-*//; s/-*$//')
+        [[ -n $slug ]] || slug="webapp"
+
+        desktop_dir="''${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+        mkdir -p "$desktop_dir"
+        desktop_file="$desktop_dir/$slug.desktop"
+
+        cat > "$desktop_file" <<EOF
+        [Desktop Entry]
+        Type=Application
+        Name=$app_name
+        Comment=Web app
+        Exec=dofi-launch-webapp "$app_url"
+        Icon=''${icon:-web-browser}
+        Terminal=false
+        Categories=Network;
+        StartupWMClass=$slug
+        EOF
+
+        update-desktop-database "$desktop_dir" 2>/dev/null || true
+        gum style --foreground "#afc6ff" "Installed $desktop_file"
+      '';
+    })
+    (pkgs.writeShellApplication {
+      name = "dofi-zoom-web";
+      runtimeInputs = [ pkgs.jq ];
+      text = ''
+        #!/bin/bash
+        set -euo pipefail
+
+        url="''${1:-}"
+        web_url="https://app.zoom.us/wc/home"
+
+        if [[ $url != *[[:cntrl:]]* && ''${url,,} =~ ^zoom(mtg|us):// ]]; then
+          url_no_fragment="''${url%%#*}"
+          confno=$(printf '%s\n' "$url_no_fragment" | sed -n 's/.*[?&]confno=\([^&]*\).*/\1/p')
+
+          if [[ $confno =~ ^[A-Za-z0-9_-]+$ ]]; then
+            pwd=$(printf '%s\n' "$url_no_fragment" | sed -n 's/.*[?&]pwd=\([^&]*\).*/\1/p')
+
+            if [[ -n $pwd ]]; then
+              pwd=$(jq -rn --arg v "$pwd" '[$v | scan("%[0-9A-Fa-f]{2}|[^%]+|%") | if test("^%[0-9A-Fa-f]{2}$") then . else @uri end] | join("")')
+              web_url="https://app.zoom.us/wc/join/$confno?pwd=$pwd"
+            else
+              web_url="https://app.zoom.us/wc/join/$confno"
+            fi
+          fi
+        fi
+
+        exec dofi-launch-webapp "$web_url"
+      '';
+    })
   ];
 
   home.sessionVariables.BROWSER = "google-chrome-stable";
@@ -171,6 +303,27 @@ in
       "x-scheme-handler/https" = "com.google.Chrome.desktop";
     };
   };
+
+  xdg.desktopEntries.zoom = {
+    name = "Zoom";
+    comment = "Join Zoom meetings in the browser";
+    exec = "dofi-zoom-web %u";
+    icon = "zoom";
+    mimeType = [
+      "x-scheme-handler/zoommtg"
+      "x-scheme-handler/zoomus"
+    ];
+    categories = [ "AudioVideo" ];
+    settings.StartupWMClass = "zoom";
+  };
+
+  home.file.".local/share/icons/hicolor/scalable/apps/zoom.svg" = {
+    source = pkgs.fetchurl {
+      url = "https://cdn.simpleicons.org/zoom";
+      hash = "sha256-EB25gtPu4xH9+RGC8N6Puz/9bupGyG6GC3HJ1ocVx6U=";
+    };
+  };
+
   programs.obsidian = {
     enable = true;
     vaults.notes = {

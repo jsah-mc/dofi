@@ -1,5 +1,6 @@
 import Quickshell
 import QtQuick
+import qs.services
 import qs.modules.common
 
 Rectangle {
@@ -19,6 +20,6 @@ Rectangle {
     }
     HoverHandler { id: hover }
     TapHandler {
-        onTapped: Quickshell.execDetached(["qs", "ipc", "-c", "seam", "call", "lock", "activate"])
+        onTapped: Session.lock()
     }
 }

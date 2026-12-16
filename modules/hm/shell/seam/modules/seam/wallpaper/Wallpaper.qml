@@ -4,12 +4,13 @@ import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
 import Qt.labs.folderlistmodel
+import qs
 import qs.modules.common
 
 Scope {
   id: root
 
-  property bool opened: false
+  readonly property bool opened: GlobalStates.wallpaperSelectorOpen
   property real revealProgress: 0
   property string wallpaperDirectory: Quickshell.env("HOME") + "/Pictures/Wallpapers"
   property string selectedPath: ""
@@ -54,7 +55,7 @@ Scope {
       themeGenerator.running = true;
     }
     Qt.callLater(() => wallpaperChangeAnimation.restart());
-    opened = false;
+    GlobalStates.wallpaperSelectorOpen = false;
   }
 
   Process {
@@ -168,11 +169,11 @@ Scope {
         const folder = text.trim();
         if (folder.length > 0)
           root.wallpaperDirectory = folder;
-        root.opened = true;
+        GlobalStates.wallpaperSelectorOpen = true;
       }
     }
     stderr: StdioCollector {
-      onStreamFinished: root.opened = true
+      onStreamFinished: GlobalStates.wallpaperSelectorOpen = true
     }
   }
 
@@ -189,9 +190,9 @@ Scope {
   IpcHandler {
     target: "wallpaper"
 
-    function toggle(): void { root.opened = !root.opened; }
-    function open(): void { root.opened = true; }
-    function close(): void { root.opened = false; }
+    function toggle(): void { GlobalStates.wallpaperSelectorOpen = !GlobalStates.wallpaperSelectorOpen; }
+    function open(): void { GlobalStates.wallpaperSelectorOpen = true; }
+    function close(): void { GlobalStates.wallpaperSelectorOpen = false; }
     function set(path: string): void { root.setWallpaper(path); }
     function toggleTheme(): void { root.toggleTheme(); }
     function setScheme(type: string): void { root.setScheme(type); }
@@ -253,6 +254,16 @@ Scope {
       visible: root.opened || root.revealProgress > 0
       color: "transparent"
       exclusionMode: ExclusionMode.Ignore
+      WlrLayershell.layer: WlrLayer.Overlay
+      WlrLayershell.namespace: "seam:wallpaper"
+      WlrLayershell.keyboardFocus: root.opened ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+
+      Shortcut {
+        sequence: "Escape"
+        context: Qt.ApplicationShortcut
+        enabled: root.opened
+        onActivated: GlobalStates.wallpaperSelectorOpen = false
+      }
 
       anchors {
         top: true
@@ -265,7 +276,7 @@ Scope {
         onTapped: eventPoint => {
           const local = wallpaperPanel.mapFromItem(wallpaperPanel.parent, eventPoint.position);
           if (!wallpaperPanel.contains(local))
-            root.opened = false;
+            GlobalStates.wallpaperSelectorOpen = false;
         }
       }
 
@@ -327,7 +338,7 @@ Scope {
               HoverHandler { id: folderHover }
               TapHandler {
                 onTapped: {
-                  root.opened = false;
+                  GlobalStates.wallpaperSelectorOpen = false;
                   if (!folderPicker.running)
                     folderPicker.running = true;
                 }
@@ -365,7 +376,7 @@ Scope {
                 font.bold: true
               }
               HoverHandler { id: closeHover }
-              TapHandler { onTapped: root.opened = false }
+              TapHandler { onTapped: GlobalStates.wallpaperSelectorOpen = false }
             }
           }
 
@@ -470,7 +481,7 @@ Scope {
 
                 HoverHandler { id: wallpaperHover }
                 TapHandler {
-                  onTapped: root.setWallpaper(parent.parent.fileUrl.toString().replace("file://", ""))
+                  onTapped: root.setWallpaper(decodeURIComponent(parent.parent.fileUrl.toString().replace("file://", "")))
                 }
 
                 scale: wallpaperHover.hovered ? 1.02 : 1

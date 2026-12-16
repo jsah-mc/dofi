@@ -70,7 +70,7 @@ Singleton {
         const ai = value?.ai ?? {}
         const dock = value?.dock ?? {}
         const bar = value?.bar ?? {}
-        return {
+        const result = {
             theme: {
                 mode: ["light", "dark"].includes(theme.mode) ? theme.mode : defaults.theme.mode,
                 scheme: typeof theme.scheme === "string" ? theme.scheme : defaults.theme.scheme
@@ -89,6 +89,11 @@ Singleton {
                 widgets: bar.widgets && typeof bar.widgets === "object" ? bar.widgets : defaults.bar.widgets
             }
         }
+        // Keep sections the shell doesn't manage, such as seam-cli's [templates] and [mcp].
+        for (const key in value ?? {})
+            if (!(key in result))
+                result[key] = value[key]
+        return result
     }
 
     function update(mutator) {
@@ -101,6 +106,33 @@ Singleton {
 
     function tomlString(value) {
         return JSON.stringify(String(value))
+    }
+
+    function tomlKey(key) {
+        return /^[A-Za-z0-9_-]+$/.test(key) ? key : tomlString(key)
+    }
+
+    function isTable(value) {
+        return value !== null && typeof value === "object" && !Array.isArray(value)
+    }
+
+    function tomlValue(value) {
+        if (Array.isArray(value))
+            return "[" + value.map(tomlValue).join(", ") + "]"
+        if (isTable(value))
+            return "{ " + Object.keys(value).map(key => tomlKey(key) + " = " + tomlValue(value[key])).join(", ") + " }"
+        return typeof value === "string" ? tomlString(value) : String(value)
+    }
+
+    function serializeTable(header, table, lines) {
+        const keys = Object.keys(table).filter(key => table[key] !== null && table[key] !== undefined)
+        const values = keys.filter(key => !isTable(table[key]))
+        if (values.length) {
+            lines.push("", "[" + header + "]")
+            values.forEach(key => lines.push(tomlKey(key) + " = " + tomlValue(table[key])))
+        }
+        keys.filter(key => isTable(table[key]))
+            .forEach(key => serializeTable(header + "." + tomlKey(key), table[key], lines))
     }
 
     function serializeToml(value) {
@@ -135,6 +167,10 @@ Singleton {
             lines.push("area = " + tomlString(widget.area ?? "right"))
             lines.push("index = " + Number(widget.index ?? 999))
         })
+
+        Object.keys(config)
+            .filter(key => !["theme", "ai", "dock", "bar"].includes(key) && isTable(config[key]))
+            .forEach(key => serializeTable(tomlKey(key), config[key], lines))
 
         return lines.join("\n") + "\n"
     }

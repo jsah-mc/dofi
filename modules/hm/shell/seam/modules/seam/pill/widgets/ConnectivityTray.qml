@@ -33,10 +33,22 @@ Rectangle {
   width: trayContent.implicitWidth + 10
   height: trayContent.implicitHeight + (vertical ? 8 : 4)
   radius: Appearance.radius(height / 2)
-  color: Appearance.m3colors.m3surfaceContainerHigh
+  color: trayHover.hovered ? Appearance.m3colors.m3primaryContainer : Appearance.m3colors.m3surfaceContainerHigh
+  scale: trayHover.hovered ? 1.06 : 1
 
+  Behavior on color { ColorAnimation { duration: 140 } }
+  Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+
+  HoverHandler { id: trayHover }
   TapHandler {
-    onTapped: GlobalStates.sidebarRightOpen = !GlobalStates.sidebarRightOpen
+    onTapped: {
+      if (GlobalStates.controlCenterOpen && GlobalStates.controlCenterTab === 1) {
+        GlobalStates.controlCenterOpen = false;
+      } else {
+        GlobalStates.controlCenterTab = 1;
+        GlobalStates.controlCenterOpen = true;
+      }
+    }
   }
 
   function refresh() {

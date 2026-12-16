@@ -73,8 +73,10 @@ Scope {
         Rectangle {
             id: card
             anchors { top: parent.top; horizontalCenter: parent.horizontalCenter; topMargin: FrameConfig.thickness }
-            readonly property real targetWidth: 640
+            property real targetWidth: content.sidebarExpanded ? 746 : 640
             readonly property real targetHeight: Math.min(720, parent.height - 80)
+
+            Behavior on targetWidth { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
             width: 120 + (targetWidth - 120) * root.revealProgress
             height: 36 + (targetHeight - 36) * root.revealProgress
             topLeftRadius: 0
@@ -92,6 +94,7 @@ Scope {
             Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
             ControlCenterContent {
+                id: content
                 anchors.fill: parent
 
                 HoverHandler {
