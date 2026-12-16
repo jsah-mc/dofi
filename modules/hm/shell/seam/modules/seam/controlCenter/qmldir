@@ -1,0 +1,3 @@
+module qs.modules.seam.controlCenter
+ControlCenter 1.0 ControlCenter.qml
+ControlCenterContent 1.0 ControlCenterContent.qml
